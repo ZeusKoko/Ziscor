@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FBEBDA;
+  --color-blush: #F8BED7;
+  --color-mauve: #C092AD;
+  --color-umber: #92745B;
+  --color-ink: #2B211A;
+  --color-paper: #FFFDF9;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FBEBDA;
+    color: #2B211A;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.checker-board {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(45deg, #EFE5DA 25%, transparent 25%),
+    linear-gradient(-45deg, #EFE5DA 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #EFE5DA 75%),
+    linear-gradient(-45deg, transparent 75%, #EFE5DA 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+/* Precision minimalist range slider */
+input[type="range"].ziscor-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].ziscor-slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #E8D9CB;
+}
+
+input[type="range"].ziscor-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #2B211A;
+  border: 2px solid #FFFDF9;
+  box-shadow: 0 1px 3px rgba(43, 33, 26, 0.28);
+  margin-top: -5.5px;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease;
+}
+
+input[type="range"].ziscor-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  background: #92745B;
+}
+
+input[type="range"].ziscor-slider:focus-visible {
+  outline: none;
+}
+
+input[type="range"].ziscor-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px #F8BED7;
+}
+
+input[type="range"].ziscor-slider::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #E8D9CB;
+}
+
+input[type="range"].ziscor-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #2B211A;
+  border: 2px solid #FFFDF9;
+  box-shadow: 0 1px 3px rgba(43, 33, 26, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

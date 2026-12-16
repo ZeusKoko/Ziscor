@@ -1,0 +1,6 @@
+{
+  "name": "ziscor",
+  "description": "Minimalist, fast transparent PNG generator with instant background removal, manual erase and restore brush, retry passes, and 2x/4x image upscaling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
