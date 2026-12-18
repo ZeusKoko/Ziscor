@@ -6,6 +6,8 @@ interface UploadBentoProps {
   onSelectFile: (file: File) => void;
   onSelectSample: (sample: StudioSample) => void;
   onTriggerFilePicker: () => void;
+  onOpenUpscaler: () => void;
+  onDropUpscaleFile: (file: File) => void;
   errorMessage: string | null;
   onDismissError: () => void;
 }
@@ -14,10 +16,13 @@ export function UploadBento({
   onSelectFile,
   onSelectSample,
   onTriggerFilePicker,
+  onOpenUpscaler,
+  onDropUpscaleFile,
   errorMessage,
   onDismissError,
 }: UploadBentoProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [isUpscalerDragging, setIsUpscalerDragging] = useState(false);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -38,6 +43,30 @@ export function UploadBento({
     const file = e.dataTransfer.files?.[0];
     if (file) {
       onSelectFile(file);
+    }
+  };
+
+  const handleUpscalerDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isUpscalerDragging) setIsUpscalerDragging(true);
+  };
+
+  const handleUpscalerDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.currentTarget === e.target || !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setIsUpscalerDragging(false);
+    }
+  };
+
+  const handleUpscalerDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsUpscalerDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      onDropUpscaleFile(file);
     }
   };
 
@@ -161,32 +190,58 @@ export function UploadBento({
             </div>
           </div>
 
-          {/* Card B: Dusty Mauve (#C092AD) — 2x / 4x Upscaler */}
+          {/* Card B: Dusty Mauve (#C092AD) — Interactive 2x / 4x Upscaler Dropzone & Launcher */}
           <div
             id="upscaler-info"
-            className="flex-1 rounded-[28px] bg-[#C092AD] p-7 flex flex-col justify-between text-[#2B211A]"
+            role="button"
+            tabIndex={0}
+            onClick={onOpenUpscaler}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenUpscaler();
+              }
+            }}
+            onDragOver={handleUpscalerDragOver}
+            onDragLeave={handleUpscalerDragLeave}
+            onDrop={handleUpscalerDrop}
+            aria-label="Open 2× and 4× image upscaler menu, or drop an image here to upscale"
+            className={`group flex-1 text-left rounded-[28px] bg-[#C092AD] p-7 flex flex-col justify-between text-[#2B211A] transition-all duration-200 cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B211A] ${
+              isUpscalerDragging
+                ? 'border-dashed border-[#2B211A] ring-4 ring-[#F8BED7]/80 bg-[#b886a3] scale-[0.99]'
+                : 'border-transparent hover:bg-[#b886a3] hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(43,33,26,0.10)] active:scale-[0.99]'
+            }`}
           >
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-full bg-[#FFFDF9]/85 flex items-center justify-center text-[#2B211A]">
+            <div className="w-full flex items-center justify-between pointer-events-none">
+              <div className="w-10 h-10 rounded-full bg-[#FFFDF9]/90 flex items-center justify-center text-[#2B211A] group-hover:scale-105 transition-transform">
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
               </div>
               <span className="font-mono text-xs text-[#2B211A]/75 tabular-nums">(03)</span>
             </div>
 
-            <div className="mt-8">
+            <div className="mt-8 pointer-events-none">
               <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] leading-tight">
-                2× &amp; 4× quality upscaler
+                {isUpscalerDragging
+                  ? 'Drop to upscale image'
+                  : '2× & 4× quality upscaler'}
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#2B211A]/85">
-                Enhance detail with bicubic resampling and contrast-adaptive sharpening
-                while keeping transparent edges halo-free.
+                {isUpscalerDragging
+                  ? 'Release your photo here to open the upscaler menu at 2× or 4× resolution.'
+                  : 'Click or drop any photo here to open the upscaler menu and sharpen detail up to 4096 px.'}
               </p>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#2B211A]/12 flex items-center gap-4 text-xs font-medium text-[#2B211A]/85">
-              <span className="font-mono tabular-nums">Up to 4096 px</span>
-              <span aria-hidden="true">·</span>
-              <span>Lossless RGBA PNG</span>
+            <div className="w-full mt-6 pt-4 border-t border-[#2B211A]/15 flex items-center justify-between gap-3 text-xs font-semibold text-[#2B211A] pointer-events-none">
+              <div className="flex items-center gap-3">
+                <span className="font-mono tabular-nums">Up to 4096 px</span>
+                <span aria-hidden="true" className="opacity-50">·</span>
+                <span>Click or drop image</span>
+              </div>
+              <ArrowUpRight
+                className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
             </div>
           </div>
         </div>

@@ -64,6 +64,25 @@ export function buildPngDownloadName(
   return `ziscor-${base}${frameSuffix}${scaleSuffix}.png`;
 }
 
+export type UpscaleExportFormat = 'png' | 'jpeg' | 'webp';
+
+export function buildUpscaledDownloadName(
+  originalName: string,
+  scale: 1 | 2 | 4,
+  format: UpscaleExportFormat = 'png'
+): string {
+  const withoutExt = originalName.replace(/\.[^/.]+$/, '');
+  const slug = withoutExt
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+
+  const base = slug || 'image';
+  const ext = format === 'jpeg' ? 'jpg' : format;
+  return `ziscor-${base}-${scale}x.${ext}`;
+}
+
 export function formatPixelDimensions(width: number, height: number): string {
   return `${width.toLocaleString('en-US')} × ${height.toLocaleString('en-US')} px`;
 }

@@ -3,6 +3,7 @@ import { TopBar } from './components/TopBar';
 import { UploadBento } from './components/UploadBento';
 import { CutoutCanvas, type StudioTool } from './components/CutoutCanvas';
 import { ControlRail, type ControlRailTab } from './components/ControlRail';
+import { UpscalerModal } from './components/UpscalerModal';
 import { STUDIO_SAMPLES, type StudioSample } from './data/samples';
 import {
   applyBrushStroke,
@@ -136,6 +137,10 @@ export default function App() {
   // Upscaler state
   const [selectedScale, setSelectedScale] = useState<UpscaleFactor>(1);
   const [appliedScale, setAppliedScale] = useState<UpscaleFactor>(1);
+
+  // Standalone Upscaler Menu state (launched from bento Card 03 or TopBar)
+  const [upscalerOpen, setUpscalerOpen] = useState(false);
+  const [upscalerInitialFile, setUpscalerInitialFile] = useState<File | null>(null);
 
   // Async processing & export feedback
   const [isProcessing, setIsProcessing] = useState(false);
@@ -790,9 +795,8 @@ export default function App() {
             ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 40);
       } else {
-        document
-          .getElementById('upscaler-info')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setUpscalerInitialFile(null);
+        setUpscalerOpen(true);
       }
     } else if (section === 'samples') {
       if (loaded) {
@@ -880,6 +884,14 @@ export default function App() {
           onSelectFile={handleSelectFile}
           onSelectSample={handleSelectSample}
           onTriggerFilePicker={() => fileInputRef.current?.click()}
+          onOpenUpscaler={() => {
+            setUpscalerInitialFile(null);
+            setUpscalerOpen(true);
+          }}
+          onDropUpscaleFile={(file) => {
+            setUpscalerInitialFile(file);
+            setUpscalerOpen(true);
+          }}
           errorMessage={errorMessage}
           onDismissError={() => setErrorMessage(null)}
         />
@@ -999,6 +1011,24 @@ export default function App() {
           </span>
         </main>
       )}
+
+      <UpscalerModal
+        isOpen={upscalerOpen}
+        initialFile={upscalerInitialFile}
+        onClose={() => {
+          setUpscalerOpen(false);
+          setUpscalerInitialFile(null);
+        }}
+        onSwitchToCutout={({ file, sample }) => {
+          setUpscalerOpen(false);
+          setUpscalerInitialFile(null);
+          if (file) {
+            handleSelectFile(file);
+          } else if (sample) {
+            handleSelectSample(sample);
+          }
+        }}
+      />
     </div>
   );
 }

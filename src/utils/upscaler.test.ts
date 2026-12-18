@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeUpscaledDimensions, upscaleRgba } from './upscaler';
+import { buildUpscaledDownloadName } from './fileValidation';
+import {
+  computeServerUpscaleDims,
+  formatFileSize,
+  parseUpscaleParams,
+} from './upscalePresets';
 
 test('upscaleRgba doubles and quadruples dimensions while preserving full transparency', () => {
   const w = 16;
@@ -42,4 +48,41 @@ test('computeUpscaledDimensions caps output safely at 4096px max edge', () => {
   assert.equal(capped.width, 4096);
   assert.equal(capped.height, 2048);
   assert.ok(capped.effectiveScale < 4);
+});
+
+test('buildUpscaledDownloadName formats PNG, JPG, and WebP filenames cleanly', () => {
+  assert.equal(buildUpscaledDownloadName('My Photo 01.PNG', 2, 'png'), 'ziscor-my-photo-01-2x.png');
+  assert.equal(buildUpscaledDownloadName('product shot.webp', 4, 'jpeg'), 'ziscor-product-shot-4x.jpg');
+  assert.equal(buildUpscaledDownloadName('banner.jpg', 2, 'webp'), 'ziscor-banner-2x.webp');
+});
+
+test('parseUpscaleParams, computeServerUpscaleDims, and formatFileSize handle edge cases safely', () => {
+  const defaults = parseUpscaleParams({});
+  assert.deepEqual(defaults, {
+    scale: 2,
+    preset: 'photo',
+    sharpen: 65,
+    clarity: 35,
+    format: 'png',
+  });
+
+  const clamped = parseUpscaleParams({
+    scale: '4',
+    preset: 'denoise',
+    sharpen: '150',
+    clarity: '-10',
+    format: 'jpg',
+  });
+  assert.deepEqual(clamped, {
+    scale: 4,
+    preset: 'denoise',
+    sharpen: 100,
+    clarity: 0,
+    format: 'jpeg',
+  });
+
+  assert.deepEqual(computeServerUpscaleDims(800, 600, 2), { width: 1600, height: 1200 });
+  assert.deepEqual(computeServerUpscaleDims(2000, 1000, 4), { width: 4096, height: 2048 });
+  assert.equal(formatFileSize(512_000), '500 KB');
+  assert.equal(formatFileSize(2 * 1024 * 1024), '2.00 MB');
 });
